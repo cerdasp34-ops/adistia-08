@@ -1,0 +1,244 @@
+import React, { useEffect, useMemo, useState } from "react"; import { motion, AnimatePresence } from "framer-motion"; import { Leaf, BookOpen, HelpCircle, Award, Home, Moon, Sun, RefreshCw, CheckCircle2, Info } from "lucide-react";
+
+// ============================== // Safsopadis — Belajar Peduli Lingkungan // Fitur: Materi, Kuis, Poin, Lencana, Dark Mode, Progress lokal // ==============================
+
+const APP_NAME = "Safsopadis"; const STORAGE_KEY = "safsopadis_state_v1";
+
+const defaultState = { points: 0, bestQuizScore: 0, completedTopics: {}, // {slug: true} dark: false, };
+
+const TOPICS = [ { slug: "kebersihan-dasar", title: "Kebersihan Lingkungan Dasar", minutes: 5, bullets: [ "Sapu dan pel tiap hari mencegah debu menjadi sumber alergi.", "Pisahkan sampah organik dan anorganik di rumah.", "Gunakan tempat sampah tertutup untuk menghindari hama.", ], body: "Kebersihan lingkungan dimulai dari kebiasaan sederhana: membuang sampah pada tempatnya, membersihkan permukaan yang sering disentuh, dan memastikan sirkulasi udara baik. Kebiasaan kecil, jika dilakukan konsisten, berdampak besar pada kesehatan dan kenyamanan.", }, { slug: "manajemen-sampah", title: "Manajemen Sampah & 3R", minutes: 7, bullets: [ "Reduce: kurangi penggunaan sekali pakai (kantong plastik, sedotan).", "Reuse: gunakan kembali wadah/kantong kain.", "Recycle: kirim sampah anorganik ke bank sampah/daur ulang.", ], body: "Prinsip 3R (Reduce, Reuse, Recycle) membantu menurunkan volume sampah yang berakhir di TPA. Mulailah dengan belanja curah (bulk), membawa botol minum sendiri, dan memilah sampah di sumbernya.", }, { slug: "air-bersih-hemat", title: "Air Bersih & Penghematan", minutes: 6, bullets: [ "Perbaiki keran bocor — tetesan kecil bisa membuang puluhan liter per hari.", "Gunakan ember saat mencuci kendaraan alih‑alih selang mengalir.", "Kumpulkan air hujan untuk siram tanaman.", ], body: "Akses air bersih terbatas di banyak daerah. Menghemat air tidak hanya mengurangi tagihan, tapi juga melindungi sumber daya. Terapkan jadwal penyiraman pagi/sore, dan pasang aerator pada keran.", }, { slug: "kompos-rumah", title: "Kompos Rumah Tangga", minutes: 8, bullets: [ "Campur bahan hijau (sisa sayur) dan coklat (daun kering/kardus).", "Jaga kelembapan seperti spons diperas; aduk mingguan.", "Hindari daging/produk susu untuk mencegah bau dan hama.", ], body: "Mengomposkan sampah organik mengurangi emisi metana dari TPA dan menghasilkan pupuk alami. Gunakan wadah berlubang sederhana, tempatkan di area teduh, dan panen kompos matang setelah 2–3 bulan.", }, ];
+
+const QUIZ_QUESTIONS = [ { q: "Apa langkah pertama terbaik untuk mengurangi sampah plastik di rumah?", choices: [ "Menyimpan semua plastik untuk digunakan nanti", "Beralih ke kantong belanja kain saat berbelanja", "Membuang plastik ke tempat sampah umum", "Membakar plastik agar cepat habis", ], answerIndex: 1, explain: "Kantong kain (reusable) mengurangi kebutuhan plastik sekali pakai setiap kali berbelanja (prinsip Reduce).", }, { q: "Manakah yang BUKAN bagian dari 3R?", choices: ["Reduce", "Reuse", "Repair", "Recycle"], answerIndex: 2, explain: "3R adalah Reduce, Reuse, Recycle. Repair bagus, tetapi bukan bagian dari 3R klasik.", }, { q: "Cara paling aman mengelola sampah organik rumah tangga adalah…", choices: [ "Membuangnya ke sungai", "Mengomposkannya", "Membiarkannya menumpuk di tempat terbuka", "Mencampurnya dengan sampah anorganik", ], answerIndex: 1, explain: "Kompos mengubah organik menjadi pupuk, mengurangi bau, hama, dan emisi metana.", }, { q: "Kebocoran keran kecil dapat membuang…", choices: ["Sedikit air, tidak masalah", "Puluhan liter per hari", "Hanya saat siang hari", "Hanya memengaruhi tagihan listrik"], answerIndex: 1, explain: "Tetesan terus‑menerus dapat berakumulasi menjadi puluhan liter air terbuang per hari.", }, ];
+
+function usePersistentState() { const [state, setState] = useState(() => { try { const saved = localStorage.getItem(STORAGE_KEY); return saved ? JSON.parse(saved) : defaultState; } catch { return defaultState; } });
+
+useEffect(() => { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }, [state]);
+
+return [state, setState]; }
+
+function Badge({ children }) { return ( <span className="inline-flex items-center rounded-2xl border px-3 py-1 text-xs font-medium"> {children} </span> ); }
+
+function TopicCard({ topic, completed, onToggleComplete }) { return ( <motion.div layout initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="rounded-2xl border p-5 shadow-sm bg-white/70 dark:bg-zinc-900/70 backdrop-blur" > <div className="flex items-start gap-3"> <div className="mt-1"><BookOpen className="w-5 h-5" aria-hidden /></div> <div className="flex-1"> <h3 className="text-lg font-semibold">{topic.title}</h3> <p className="mt-1 text-sm opacity-80">{topic.body}</p> <ul className="mt-3 list-disc ps-5 text-sm space-y-1"> {topic.bullets.map((b, i) => ( <li key={i}>{b}</li> ))} </ul> <div className="mt-4 flex items-center gap-2"> <Badge><Info className="w-3.5 h-3.5 me-1"/>~{topic.minutes} menit</Badge> {completed ? ( <Badge><CheckCircle2 className="w-3.5 h-3.5 me-1"/>Selesai</Badge> ) : null} </div> </div> <button className={ms-2 rounded-xl px-3 py-2 text-sm font-medium shadow transition active:scale-95 ${ completed ? "bg-emerald-600 text-white hover:bg-emerald-700" : "bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700" }} onClick={onToggleComplete} aria-pressed={completed} > {completed ? "Tandai Belum" : "Tandai Selesai"} </button> </div> </motion.div> ); }
+
+function Quiz({ onFinish, updatePoints }) { const [current, setCurrent] = useState(0); const [answers, setAnswers] = useState([]); // indexes const [showResult, setShowResult] = useState(false);
+
+const q = QUIZ_QUESTIONS[current];
+
+function pick(i) { setAnswers((prev) => { const next = [...prev]; next[current] = i; return next; }); }
+
+function next() { if (current < QUIZ_QUESTIONS.length - 1) setCurrent((c) => c + 1); else setShowResult(true); }
+
+const { score, details } = useMemo(() => { let s = 0; const d = QUIZ_QUESTIONS.map((qq, idx) => { const ok = answers[idx] === qq.answerIndex; if (ok) s += 1; return { ok, explain: qq.explain, chosen: answers[idx], answerIndex: qq.answerIndex }; }); return { score: s, details: d }; }, [answers]);
+
+useEffect(() => { if (showResult) { const pts = score * 25; // tiap jawaban benar = 25 poin updatePoints(pts); onFinish(score); } }, [showResult]);
+
+if (showResult) { const total = QUIZ_QUESTIONS.length; const percent = Math.round((score / total) * 100); const passed = percent >= 75; return ( <div className="rounded-2xl border p-6 bg-white/70 dark:bg-zinc-900/70"> <div className="flex items-center gap-2"> <Award className="w-5 h-5"/> <h3 className="text-xl font-semibold">Hasil Kuis</h3> </div> <p className="mt-2 text-sm">Skor: <span className="font-semibold">{score}</span> / {QUIZ_QUESTIONS.length} ({percent}%)</p> <div className="my-3 h-2 w-full rounded bg-zinc-200 dark:bg-zinc-800"> <div className="h-2 rounded bg-emerald-500" style={{ width: ${percent}% }} /> </div> <p className="text-sm"> {passed ? "Mantap! Kamu lulus." : "Belum lulus, coba lagi ya."} Setiap jawaban benar bernilai 25 poin. </p> <div className="mt-4 space-y-3"> {QUIZ_QUESTIONS.map((qq, idx) => ( <div key={idx} className="rounded-xl border p-3"> <p className="text-sm font-medium">{idx + 1}. {qq.q}</p> <p className={mt-1 text-sm ${details[idx].ok ? "text-emerald-600" : "text-rose-600"}}> {details[idx].ok ? "Jawaban kamu benar." : Kurang tepat. Jawaban benar: ${qq.choices[qq.answerIndex]}.} </p> <p className="text-xs opacity-80 mt-1">{qq.explain}</p> </div> ))} </div> </div> ); }
+
+return ( <div className="rounded-2xl border p-6 bg-white/70 dark:bg-zinc-900/70"> <div className="flex items-center gap-2"> <HelpCircle className="w-5 h-5"/> <h3 className="text-xl font-semibold">Kuis Safsopadis</h3> </div> <p className="mt-1 text-sm opacity-80">Pertanyaan {current + 1} dari {QUIZ_QUESTIONS.length}</p>
+
+<div className="mt-4">
+    <p className="text-base font-medium">{q.q}</p>
+    <div className="mt-3 grid gap-2">
+      {q.choices.map((c, i) => {
+        const selected = answers[current] === i;
+        return (
+          <button
+            key={i}
+            onClick={() => pick(i)}
+            className={`text-left rounded-xl border px-4 py-3 transition ${selected ? "border-emerald-500 bg-emerald-50 dark:bg-emerald-900/20" : "hover:bg-zinc-50 dark:hover:bg-zinc-800/60"}`}
+            aria-pressed={selected}
+          >
+            {c}
+          </button>
+        );
+      })}
+    </div>
+    <div className="mt-4 flex gap-2">
+      <button
+        onClick={() => setCurrent((c) => Math.max(0, c - 1))}
+        className="rounded-xl px-4 py-2 bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700"
+        disabled={current === 0}
+      >
+        Kembali
+      </button>
+      <button
+        onClick={next}
+        className="rounded-xl px-4 py-2 bg-emerald-600 text-white hover:bg-emerald-700"
+      >
+        {current === QUIZ_QUESTIONS.length - 1 ? "Selesai" : "Lanjut"}
+      </button>
+    </div>
+  </div>
+</div>
+
+); }
+
+export default function App() { const [state, setState] = usePersistentState(); const [tab, setTab] = useState("home");
+
+const completedCount = Object.values(state.completedTopics).filter(Boolean).length; const progressPercent = Math.round((completedCount / TOPICS.length) * 100);
+
+function toggleTopic(slug) { setState((s) => { const next = { ...s, completedTopics: { ...s.completedTopics } }; next.completedTopics[slug] = !next.completedTopics[slug]; if (next.completedTopics[slug]) next.points += 10; // hadiah kecil untuk menyelesaikan materi else next.points = Math.max(0, next.points - 10); return next; }); }
+
+function updatePoints(delta) { setState((s) => ({ ...s, points: s.points + delta })); }
+
+function handleQuizFinish(score) { setState((s) => ({ ...s, bestQuizScore: Math.max(s.bestQuizScore, score) })); }
+
+function resetAll() { setState(defaultState); }
+
+return ( <div className={${state.dark ? "dark" : ""}}> <div className="min-h-screen bg-gradient-to-b from-emerald-50 to-white dark:from-zinc-950 dark:to-zinc-900 text-zinc-900 dark:text-zinc-100"> <header className="sticky top-0 z-10 border-b bg-white/70 dark:bg-zinc-900/70 backdrop-blur"> <div className="mx-auto max-w-4xl px-4"> <div className="flex items-center justify-between py-3"> <div className="flex items-center gap-2"> <Leaf className="w-6 h-6" aria-hidden /> <h1 className="text-xl font-bold tracking-tight">{APP_NAME} — Belajar Peduli Lingkungan</h1> </div> <div className="flex items-center gap-2"> <button className="rounded-xl border px-3 py-2 text-sm hover:bg-zinc-50 dark:hover:bg-zinc-800" onClick={() => setState((s) => ({ ...s, dark: !s.dark }))} aria-label="Toggle Dark Mode" > {state.dark ? <Sun className="w-4 h-4"/> : <Moon className="w-4 h-4"/>} </button> <button
+className="rounded-xl border px-3 py-2 text-sm hover:bg-zinc-50 dark:hover:bg-zinc-800"
+onClick={resetAll}
+> <RefreshCw className="w-4 h-4 me-1 inline"/> Reset </button> </div> </div> </div> </header>
+
+<main className="mx-auto max-w-4xl px-4 py-6">
+      {/* Status */}
+      <section className="mb-6 grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div className="rounded-2xl border p-4 bg-white/70 dark:bg-zinc-900/70">
+          <p className="text-xs opacity-70">Poin</p>
+          <p className="text-2xl font-semibold">{state.points}</p>
+        </div>
+        <div className="rounded-2xl border p-4 bg-white/70 dark:bg-zinc-900/70">
+          <p className="text-xs opacity-70">Materi Selesai</p>
+          <p className="text-2xl font-semibold">{completedCount}/{TOPICS.length}</p>
+        </div>
+        <div className="rounded-2xl border p-4 bg-white/70 dark:bg-zinc-900/70">
+          <p className="text-xs opacity-70">Skor Kuis Terbaik</p>
+          <p className="text-2xl font-semibold">{state.bestQuizScore}/{QUIZ_QUESTIONS.length}</p>
+        </div>
+      </section>
+
+      {/* Tabs */}
+      <nav className="mb-5 flex flex-wrap gap-2">
+        {[
+          { id: "home", label: "Beranda", icon: Home },
+          { id: "materi", label: "Materi", icon: BookOpen },
+          { id: "kuis", label: "Kuis", icon: HelpCircle },
+          { id: "lencana", label: "Lencana", icon: Award },
+        ].map((t) => (
+          <button
+            key={t.id}
+            onClick={() => setTab(t.id)}
+            className={`flex items-center gap-2 rounded-2xl border px-4 py-2 text-sm font-medium shadow-sm transition ${
+              tab === t.id
+                ? "bg-emerald-600 text-white border-emerald-600"
+                : "bg-white/70 hover:bg-zinc-50 dark:bg-zinc-900/70 dark:hover:bg-zinc-800"
+            }`}
+            aria-current={tab === t.id ? "page" : undefined}
+          >
+            <t.icon className="w-4 h-4"/> {t.label}
+          </button>
+        ))}
+      </nav>
+
+      <AnimatePresence mode="wait">
+        {tab === "home" && (
+          <motion.section
+            key="home"
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            className="grid gap-4"
+          >
+            <div className="rounded-2xl border p-6 bg-white/70 dark:bg-zinc-900/70">
+              <h2 className="text-xl font-semibold">Selamat datang di {APP_NAME}!</h2>
+              <p className="mt-2 text-sm opacity-90">
+                Aplikasi edukasi tentang kebersihan lingkungan. Selesaikan materi, ikut kuis, dan kumpulkan poin untuk membuka lencana.
+              </p>
+              <ul className="mt-4 grid sm:grid-cols-2 gap-3 text-sm">
+                <li className="rounded-xl border p-3">✅ Tandai materi yang sudah kamu pelajari.</li>
+                <li className="rounded-xl border p-3">🧠 Ikuti kuis — setiap jawaban benar memberi 25 poin.</li>
+                <li className="rounded-xl border p-3">🏅 Raih lencana saat progresmu naik.</li>
+                <li className="rounded-xl border p-3">🌙 Gunakan Dark Mode agar nyaman di malam hari.</li>
+              </ul>
+            </div>
+            <div className="rounded-2xl border p-6 bg-white/70 dark:bg-zinc-900/70">
+              <h3 className="text-lg font-semibold mb-2">Progres Belajar</h3>
+              <div className="h-3 w-full rounded bg-zinc-200 dark:bg-zinc-800">
+                <div className="h-3 rounded bg-emerald-500" style={{ width: `${progressPercent}%` }} />
+              </div>
+              <p className="mt-2 text-sm">{progressPercent}% materi telah diselesaikan.</p>
+            </div>
+          </motion.section>
+        )}
+
+        {tab === "materi" && (
+          <motion.section
+            key="materi"
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            className="grid gap-4"
+          >
+            {TOPICS.map((t) => (
+              <TopicCard
+                key={t.slug}
+                topic={t}
+                completed={!!state.completedTopics[t.slug]}
+                onToggleComplete={() => toggleTopic(t.slug)}
+              />
+            ))}
+          </motion.section>
+        )}
+
+        {tab === "kuis" && (
+          <motion.section
+            key="kuis"
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+          >
+            <Quiz onFinish={handleQuizFinish} updatePoints={updatePoints} />
+          </motion.section>
+        )}
+
+        {tab === "lencana" && (
+          <motion.section
+            key="lencana"
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            className="grid gap-4"
+          >
+            <div className="rounded-2xl border p-6 bg-white/70 dark:bg-zinc-900/70">
+              <h3 className="text-lg font-semibold flex items-center gap-2"><Award className="w-5 h-5"/> Lencana Kamu</h3>
+              <div className="mt-3 grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <div className={`rounded-xl border p-4 text-center ${completedCount >= 1 ? "bg-emerald-50 dark:bg-emerald-900/20" : "opacity-60"}`}>
+                  <p className="text-sm font-medium">Pembelajar Hijau</p>
+                  <p className="text-xs opacity-80 mt-1">Selesaikan 1 materi</p>
+                </div>
+                <div className={`rounded-xl border p-4 text-center ${completedCount >= TOPICS.length ? "bg-emerald-50 dark:bg-emerald-900/20" : "opacity-60"}`}>
+                  <p className="text-sm font-medium">Penjaga Bumi</p>
+                  <p className="text-xs opacity-80 mt-1">Selesaikan semua materi</p>
+                </div>
+                <div className={`rounded-xl border p-4 text-center ${state.bestQuizScore >= Math.ceil(QUIZ_QUESTIONS.length*0.75) ? "bg-emerald-50 dark:bg-emerald-900/20" : "opacity-60"}`}>
+                  <p className="text-sm font-medium">Ahli Kuis</p>
+                  <p className="text-xs opacity-80 mt-1">Skor kuis ≥ 75%</p>
+                </div>
+                <div className={`rounded-xl border p-4 text-center ${state.points >= 100 ? "bg-emerald-50 dark:bg-emerald-900/20" : "opacity-60"}`}>
+                  <p className="text-sm font-medium">Seratus Poin</p>
+                  <p className="text-xs opacity-80 mt-1">Kumpulkan ≥ 100 poin</p>
+                </div>
+              </div>
+            </div>
+            <div className="rounded-2xl border p-6 bg-white/70 dark:bg-zinc-900/70">
+              <h3 className="text-lg font-semibold">Aksi Nyata Harian</h3>
+              <ul className="mt-2 grid sm:grid-cols-2 gap-3 text-sm">
+                <li className="rounded-xl border p-3">🗑️ Pilah sampah hari ini.</li>
+                <li className="rounded-xl border p-3">🚰 Cek & catat konsumsi air (target hemat 10%).</li>
+                <li className="rounded-xl border p-3">🧹 Bersihkan area depan rumah/kelas selama 10 menit.</li>
+                <li className="rounded-xl border p-3">🌱 Siram tanaman menggunakan air bekas cucian beras.</li>
+              </ul>
+            </div>
+          </motion.section>
+        )}
+      </AnimatePresence>
+    </main>
+
+    <footer className="mx-auto max-w-4xl px-4 pb-10">
+      <p className="text-xs opacity-70">© {new Date().getFullYear()} {APP_NAME}. Dibuat untuk pembelajaran kebersihan lingkungan.</p>
+    </footer>
+  </div>
+</div>
+
+); }
+
